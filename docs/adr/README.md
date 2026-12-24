@@ -112,3 +112,4 @@ Where a reason was never written down, say `*reason not recorded*` instead of in
 | [0078](0078-directory-search-spaced-domain-keywords.md) | Directory lookup retries spaced domain-label keywords | discovery |
 | [0079](0079-directory-match-follows-homepage-redirects.md) | Directory lookup follows a homepage redirect and can match a station path | discovery |
 | [0080](0080-nearby-widens-radius-once.md) | Nearby doubles the radius once when the first search is empty | discovery |
+| [0081](0081-windows-app-is-electron.md) | The Windows program is a separate Electron app in `windows/` | windows |

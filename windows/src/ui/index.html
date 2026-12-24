@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' http://127.0.0.1:*; media-src blob: http://127.0.0.1:*; connect-src http: https:">
+<title>Freqcast</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="titlebar">
+  <img src="../../assets/icon.png" alt="">
+  <span id="window-title">Freqcast</span>
+  <button data-action="minimize" data-title="minimize" tabindex="-1"><svg viewBox="0 0 16 16"><path d="M3 12h6"/></svg></button>
+  <button data-action="maximize" data-title="maximize" tabindex="-1" class="full-only"><svg viewBox="0 0 16 16"><path d="M3 3h10v10H3z"/></svg></button>
+  <button data-action="close" data-title="close" tabindex="-1" class="close"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+</header>
+
+<div class="menubar full-only" role="menubar" id="menubar"></div>
+
+<div class="body full-only" id="body">
+  <svg class="frame" id="frame" aria-hidden="true"></svg>
+  <nav class="tabs" id="tabs"></nav>
+  <img class="logo" src="../../assets/icon.png" alt="">
+  <button class="quick" id="quick" aria-haspopup="menu"><span></span><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>
+  <main id="content"></main>
+  <div class="status" role="status"><span id="status-icon"></span><span id="status-station"></span><span id="status-state"></span><span id="status-time"></span></div>
+  <div class="seek">
+    <span id="seek-start"></span>
+    <input type="range" id="seek" min="0" max="1000" value="1000" step="1" data-title="position">
+    <button id="go-live" data-action="goLive" data-title="goLive" data-t="live"></button>
+  </div>
+  <div class="transport">
+    <button class="round big" data-action="toggle" data-toggle></button>
+    <button class="round" data-action="stop" data-title="stop" data-icon="stop"></button>
+    <button class="round gap" data-action="previous" data-title="previous" data-icon="previous"></button>
+    <button class="round" data-action="next" data-title="next" data-icon="next"></button>
+    <button class="round gap" data-action="mute" data-mute></button>
+    <div class="volume"><svg viewBox="0 0 110 24" preserveAspectRatio="none" aria-hidden="true"><path d="M2 18L108 6V18Z"/></svg><input type="range" id="volume" min="0" max="100" data-title="volume"></div>
+  </div>
+  <div class="extras">
+    <button class="pill" data-action="clipMenu" data-title="saveClip" aria-haspopup="menu"><i data-icon="clip"></i><span data-t="saveClip"></span></button>
+    <button class="pill" data-action="sleepMenu" data-title="sleepTimer" aria-haspopup="menu"><i data-icon="moon"></i><span id="sleep-label"></span></button>
+    <button class="pill" data-action="compact" data-title="compactPlayer"><i data-icon="mini"></i><span data-t="compact"></span></button>
+  </div>
+</div>
+
+<div class="compact-player compact-only">
+  <div class="screen"><span id="compact-icon"></span><div><div id="compact-station"></div><div id="compact-title"></div></div><span id="compact-state"></span></div>
+  <div class="controls">
+    <button class="round mid" data-action="toggle" data-toggle></button>
+    <button class="round small" data-action="stop" data-title="stop" data-icon="stop"></button>
+    <button class="round small" data-action="previous" data-title="previous" data-icon="previous"></button>
+    <button class="round small" data-action="next" data-title="next" data-icon="next"></button>
+    <button class="round small" data-action="mute" data-mute></button>
+    <input type="range" id="compact-volume" min="0" max="100" data-title="volume">
+    <button class="plain" data-action="compact" data-title="fullWindow" data-icon="full"></button>
+  </div>
+</div>
+
+<div id="toasts" role="status"></div>
+<div id="popup" class="menu" role="menu" hidden></div>
+<script src="../../node_modules/hls.js/dist/hls.min.js"></script>
+<script src="i18n.js"></script>
+<script src="viz.js"></script>
+<script src="player.js"></script>
+<script src="screens.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

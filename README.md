@@ -54,6 +54,14 @@ I wanted a player that simply plays internet radio well, stores everything local
 
 Freqcast started as that personal project and gradually evolved into a fully featured open-source player.
 
+## 🖥️ Freqcast for Windows
+
+<img src="windows/screenshot.png" alt="Freqcast for Windows, playing a station in the Classic Blue skin" width="640" />
+
+The `windows/` folder holds a Windows 10/11 program in the style of the old Windows Media Player, with seven skins and a compact player. It finds streams from station websites, searches Radio Browser, rewinds and saves clips, and has a sleep timer and alarms. Station backups work in both apps.
+
+Get the `.exe` from the latest "Windows app" run under Actions: `Freqcast-Setup` installs it, `Freqcast-Portable` runs without installing. The files are not signed, so Windows may show "Windows protected your PC"; choose **More info → Run anyway**. To build it yourself, run `npm install` and `npm run dist` in `windows/` on Windows.
+
 ## 📲 Install on your phone
 
 <a href="https://f-droid.org/packages/com.freqcast/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="80"></a>
