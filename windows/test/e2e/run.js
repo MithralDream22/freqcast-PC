@@ -127,7 +127,7 @@ async function main() {
       await get('document.activeElement.blur()');
       await page.keyboard.press('ArrowLeft');
       await until('ten seconds back', () => get('!app.player.isLive && app.player.state === "playing"'));
-      assert.match(await text('#status-time'), /−/);
+      await until('time behind live', async () => /−/.test(await text('#status-time')));
       await shot('05-rewound');
       await page.keyboard.press('Space');
       await until('paused', async () => await state() === 'paused');
@@ -150,7 +150,7 @@ async function main() {
       await page.click('#popup button >> nth=0');
       const file = await until('file', () => fs.readdirSync(clips)[0]);
       assert.match(file, /^Harbour Jazz - .*\.mp3$/);
-      assert.ok(fs.statSync(path.join(clips, file)).size > 100_000);
+      await until('whole file', () => fs.statSync(path.join(clips, file)).size > 100_000);
     },
     async 'reconnects by itself'() {
       servers.state.refuse = true;
