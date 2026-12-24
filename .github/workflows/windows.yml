@@ -35,6 +35,9 @@ jobs:
           cache: npm
           cache-dependency-path: windows/package-lock.json
 
+      - name: Install ffmpeg for the test stations
+        run: command -v ffmpeg || choco install ffmpeg -y --no-progress
+
       - run: npm ci
       - run: node node_modules/electron/install.js
       - run: npm test
@@ -47,15 +50,13 @@ jobs:
           path: windows/dist/*.exe
           if-no-files-found: error
 
-      - name: Install ffmpeg for the test stations
-        run: command -v ffmpeg || choco install ffmpeg -y --no-progress
-
       - name: Use the built program like a person would
         run: npm run e2e
         env:
           FREQCAST_EXE: ${{ github.workspace }}\windows\dist\win-unpacked\Freqcast.exe
 
       - name: Install, start and uninstall
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: ./test/install.ps1
 
