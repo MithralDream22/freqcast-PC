@@ -10,7 +10,7 @@ Android app (Kotlin, Jetpack Compose) for playing internet radio streams (HTTP/H
 - `docs/architecture/backup.md` — export/import/share.
 - `docs/architecture/ui-layout.md` — drag-to-reorder, station icons, theming/dimens, landscape/two-pane, accessibility, `StationListActions`.
 - `docs/architecture/testing-ci.md` — Roborazzi/screenshot tests, CI workflow specifics.
-- `docs/architecture/windows.md` — the separate Windows and Linux program in `windows/` (Electron, ADR-0081, ADR-0082). The rest of this file is about the Android app.
+- `docs/architecture/windows.md` — Radio XP, the separate Windows and Linux program in `windows/` (Electron, ADR-0081 to ADR-0083). The rest of this file is about the Android app.
 
 **Why things are the way they are lives in `docs/adr/`** (one file per decision, `NNNN-slug.md`; index + rules in `docs/adr/README.md`). Area pages and this file state *what is* and cite `ADR-NNNN`; the ADR holds the reason, the accepted cost and the rejected alternatives. Before changing something an ADR covers, read it — a "Rejected" line is usually the bug you're about to reintroduce. When a change makes a new decision (a competent person could have chosen otherwise, and it changes the code), add an ADR in the same commit; when it reverses one, mark the old one `Superseded by ADR-NNNN` (never delete or renumber) and check the ADRs that cite it.
 

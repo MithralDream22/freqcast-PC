@@ -51,7 +51,7 @@ async function stations(params) {
 }
 
 const byVotes = { order: 'votes', reverse: 'true' };
-/** `by` is `name`, `tag`, `country` or `language`. */
+/** `by` is `name`, `tag`, `countrycode` or `language`. */
 const search = (query, by, limit = 30) => stations({ [by]: query, limit, ...byVotes });
 const top = (limit = 30) => stations({ limit, ...byVotes });
 

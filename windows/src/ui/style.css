@@ -56,22 +56,22 @@ body.compact .full-only, body:not(.compact) .compact-only { display: none !impor
 
 .body { position: relative; flex: 1; min-height: 0; }
 .frame { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tabs { position: absolute; left: 6px; top: 38px; width: 108px; border-radius: 8px 0 0 0; overflow: hidden; box-shadow: 0 0 0 1px var(--frame3); }
+.tabs { position: absolute; left: 6px; top: 38px; width: 124px; border-radius: 8px 0 0 0; overflow: hidden; box-shadow: 0 0 0 1px var(--frame3); }
 .tabs button { width: 100%; height: 46px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 4px; border: 0; border-bottom: 1px solid var(--line); background: var(--tab); color: var(--tab-text); font-weight: 700; line-height: 15px; text-align: left; overflow-wrap: anywhere; }
 .tabs button:hover { filter: brightness(1.06); }
 .tabs button[aria-current] { background: var(--tab-on); }
 .tabs button:focus-visible { outline-offset: -3px; }
 .tabs svg { width: 10px; flex: none; }
-.logo { position: absolute; left: 36px; bottom: 18px; width: 44px; height: 44px; border-radius: 10px; }
+.logo { position: absolute; left: 44px; bottom: 18px; width: 44px; height: 44px; border-radius: 10px; }
 .quick { position: absolute; right: 12px; top: 9px; width: 288px; height: 24px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--page); color: var(--text); }
 .quick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quick svg { width: 14px; flex: none; }
-#content { position: absolute; left: 120px; right: 12px; top: 38px; bottom: 134px; background: var(--page); border-radius: 4px 4px 0 0; overflow: hidden; }
-.status { position: absolute; left: 120px; right: 12px; bottom: 108px; height: 26px; padding: 0 12px; display: flex; align-items: center; gap: 14px; border-radius: 0 0 10px 10px; background: #000; color: var(--glow); white-space: nowrap; }
+#content { position: absolute; left: 136px; right: 12px; top: 38px; bottom: 134px; background: var(--page); border-radius: 4px 4px 0 0; overflow: hidden; }
+.status { position: absolute; left: 136px; right: 12px; bottom: 108px; height: 26px; padding: 0 12px; display: flex; align-items: center; gap: 14px; border-radius: 0 0 10px 10px; background: #000; color: var(--glow); white-space: nowrap; }
 .status svg { width: 12px; }
 #status-station { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 #status-time { font-variant-numeric: tabular-nums; }
-.seek { position: absolute; left: 124px; right: 12px; bottom: 74px; height: 20px; display: flex; align-items: center; gap: 8px; font-size: 11px; }
+.seek { position: absolute; left: 140px; right: 12px; bottom: 74px; height: 20px; display: flex; align-items: center; gap: 8px; font-size: 11px; }
 #seek-start { min-width: 34px; font-variant-numeric: tabular-nums; }
 #go-live { height: 18px; padding: 0 8px; border: 1px solid var(--frame3); border-radius: 9px; background: var(--frame3); color: #fff; font-weight: 700; }
 #go-live.off { background: none; color: var(--text); }
@@ -89,7 +89,7 @@ input[type="range"]:disabled { cursor: default; opacity: .55; }
 #compact-volume::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--fill2); border: 1px solid var(--frame3); }
 #compact-volume::-webkit-slider-thumb { margin-top: -7px; }
 
-.transport { position: absolute; left: 124px; bottom: 10px; height: 56px; display: flex; align-items: center; gap: 14px; }
+.transport { position: absolute; left: 140px; bottom: 10px; height: 56px; display: flex; align-items: center; gap: 14px; }
 .round { width: 32px; height: 32px; flex: none; padding: 0; display: flex; align-items: center; justify-content: center; border: 1px solid var(--frame3); border-radius: 50%; background: radial-gradient(circle at 35% 25%, var(--metal1), var(--metal2) 60%, var(--metal3)); box-shadow: 0 0 0 2px var(--metal2), 0 1px 3px 2px rgb(0 0 0 / .25); color: var(--glyph); }
 .round:not(:disabled):hover { filter: brightness(1.12); }
 .round:not(:disabled):active { transform: translateY(1px); }
@@ -97,7 +97,7 @@ input[type="range"]:disabled { cursor: default; opacity: .55; }
 .round.big { width: 48px; height: 48px; } .round.big svg { width: 22px; }
 .round.mid { width: 36px; height: 36px; } .round.small { width: 28px; height: 28px; }
 .round.gap { margin-left: 4px; }
-.extras { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 8px; max-width: calc(100% - 590px); }
+.extras { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 8px; max-width: calc(100% - 606px); }
 .pill { height: 30px; min-width: 40px; padding: 0 11px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--metal2); border-radius: 15px; background: var(--frame3); color: #fff; }
 .pill:hover { filter: brightness(1.2); }
 .pill svg { width: 14px; flex: none; }
@@ -198,6 +198,7 @@ dialog footer { display: flex; justify-content: flex-end; gap: 8px; }
 .error { color: var(--error); font-weight: 700; }
 .icon-pick { display: flex; gap: 12px; align-items: center; } .emoji { display: grid; grid-template-columns: repeat(10, 28px); gap: 2px; } .emoji button { height: 28px; padding: 0; border: 1px solid transparent; border-radius: 4px; background: none; font-size: 17px; } .emoji button:hover, .emoji button[aria-pressed="true"] { border-color: var(--line); background: var(--bar); }
 .pick-list { max-height: 260px; overflow-y: auto; border: 1px solid var(--line); } .pick-list button { width: 100%; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; } .pick-list button:hover { background: var(--bar); }
+.clock { display: flex; align-items: center; gap: 8px; margin-top: 4px; } .clock .field { width: 80px; height: 36px; font-size: 20px; }
 .day-row { display: flex; gap: 6px; } .day-row .btn { flex: 1; padding: 0; }
 #toasts { position: fixed; z-index: 60; left: 50%; bottom: 142px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
 .toast { max-width: 560px; padding: 8px 12px; display: flex; align-items: center; gap: 14px; background: #111; color: #fff; border: 1px solid var(--glow); border-radius: 6px; pointer-events: auto; } .toast button { border: 0; background: none; color: var(--glow); font-weight: 700; white-space: nowrap; }

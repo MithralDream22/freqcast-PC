@@ -114,3 +114,4 @@ Where a reason was never written down, say `*reason not recorded*` instead of in
 | [0080](0080-nearby-widens-radius-once.md) | Nearby doubles the radius once when the first search is empty | discovery |
 | [0081](0081-windows-app-is-electron.md) | The Windows program is a separate Electron app in `windows/` | windows |
 | [0082](0082-linux-appimage-from-the-windows-app.md) | The Linux AppImage is the Windows program with small platform branches | windows |
+| [0083](0083-desktop-program-is-radio-xp.md) | The desktop program is called Radio XP and starts with large text | windows |

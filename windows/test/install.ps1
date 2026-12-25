@@ -13,20 +13,20 @@ function Test-Start($file, $label) {
   while (-not (Test-Path $library) -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 300 }
   if (-not (Test-Path $library)) { throw "$label did not start" }
   Start-Sleep 3
-  $windows = Get-Process Freqcast* | Where-Object { $_.MainWindowTitle -eq 'Freqcast' }
+  $windows = Get-Process 'Radio*XP*' | Where-Object { $_.MainWindowTitle -eq 'Radio XP' }
   if (-not $windows) { throw "$label shows no window" }
   Write-Host "$label starts and shows its window"
-  Get-Process Freqcast* | Stop-Process -Force
+  Get-Process 'Radio*XP*' | Stop-Process -Force
   Start-Sleep 2
 }
 
-$setup = Get-ChildItem $dist -Filter 'Freqcast-Setup-*.exe' | Select-Object -First 1
+$setup = Get-ChildItem $dist -Filter 'Radio-XP-Setup-*.exe' | Select-Object -First 1
 # NSIS wants /D last and without quotes.
 Start-Process $setup.FullName -ArgumentList '/S', "/D=$target" -Wait
-Test-Start (Join-Path $target 'Freqcast.exe') 'installed'
-Test-Start (Get-ChildItem $dist -Filter 'Freqcast-Portable-*.exe' | Select-Object -First 1).FullName 'portable'
-Start-Process (Join-Path $target 'Uninstall Freqcast.exe') -ArgumentList '/S' -Wait
+Test-Start (Join-Path $target 'Radio XP.exe') 'installed'
+Test-Start (Get-ChildItem $dist -Filter 'Radio-XP-Portable-*.exe' | Select-Object -First 1).FullName 'portable'
+Start-Process (Join-Path $target 'Uninstall Radio XP.exe') -ArgumentList '/S' -Wait
 $end = (Get-Date).AddSeconds(30)
-while ((Test-Path (Join-Path $target 'Freqcast.exe')) -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 500 }
-if (Test-Path (Join-Path $target 'Freqcast.exe')) { throw 'uninstall left the program behind' }
+while ((Test-Path (Join-Path $target 'Radio XP.exe')) -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 500 }
+if (Test-Path (Join-Path $target 'Radio XP.exe')) { throw 'uninstall left the program behind' }
 Write-Host 'uninstalled'

@@ -1,11 +1,11 @@
 {
-  "name": "freqcast-windows",
-  "productName": "Freqcast",
-  "version": "0.2.0",
+  "name": "radio-xp",
+  "productName": "Radio XP",
+  "version": "0.3.0",
   "description": "Internet radio player for Windows and Linux, based on the Freqcast Android app",
   "main": "src/main.js",
   "license": "GPL-3.0-only",
-  "author": "Freqcast contributors",
+  "author": "Radio XP contributors",
   "homepage": "https://github.com/MithralDream22/freqcast-PC",
   "scripts": {
     "start": "electron .",
@@ -16,7 +16,7 @@
   },
   "build": {
     "appId": "com.freqcast.windows",
-    "productName": "Freqcast",
+    "productName": "Radio XP",
     "files": [
       "src/**/*",
       "assets/**/*",
@@ -28,7 +28,8 @@
       "en-US",
       "ru",
       "es",
-      "zh-CN"
+      "zh-CN",
+      "de"
     ],
     "win": {
       "target": [
@@ -41,10 +42,10 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "Freqcast-Setup-${version}.exe"
+      "artifactName": "Radio-XP-Setup-${version}.exe"
     },
     "portable": {
-      "artifactName": "Freqcast-Portable-${version}.exe"
+      "artifactName": "Radio-XP-Portable-${version}.exe"
     },
     "linux": {
       "target": [
@@ -52,12 +53,13 @@
       ],
       "icon": "assets/icon.png",
       "category": "AudioVideo",
-      "executableName": "freqcast",
-      "artifactName": "Freqcast-${version}-x86_64.AppImage",
+      "executableName": "radio-xp",
+      "artifactName": "Radio-XP-${version}-x86_64.AppImage",
       "desktop": {
         "entry": {
           "Categories": "AudioVideo;Audio;Player;",
-          "StartupWMClass": "freqcast"
+          "StartupWMClass": "radio-xp",
+          "Comment[de]": "Internetradio hören"
         }
       },
       "description": "Internet radio player"
@@ -72,5 +74,5 @@
     "electron-builder": "26.18.0",
     "playwright-core": "1.66.1"
   },
-  "desktopName": "freqcast.desktop"
+  "desktopName": "radio-xp.desktop"
 }

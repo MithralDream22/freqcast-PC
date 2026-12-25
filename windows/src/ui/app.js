@@ -29,7 +29,7 @@ app.stateText = () => ({
 
 // ---------------------------------------------------------------- Small windows
 
-app.toast = (text, action, run, ms = 5000) => {
+app.toast = (text, action, run, ms = 8000) => {
   const element = h('div.toast', {}, h('span', {}, text), action && h('button', { type: 'button', onclick: () => { element.remove(); run(); } }, action));
   while ($('toasts').childElementCount > 2) $('toasts').firstChild.remove();
   $('toasts').append(element);
@@ -80,7 +80,7 @@ app.popup = (at, items) => {
   menu.back = document.activeElement;
   menu.replaceChildren(...items.map((item) => (item ? h('button', {
     type: 'button', role: 'menuitem', disabled: item[2]?.disabled, 'data-check': item[2]?.checked ? '✓' : '', onkeydown: app.menuKeys, onclick: () => { app.closePopup(); item[1](); },
-  }, h('span', {}, item[0]), item[2]?.key && h('kbd', {}, item[2].key)) : h('hr'))));
+  }, h('span', {}, item[0]), item[2]?.key && h('kbd', {}, item[2].key.replace(/Ctrl|Space|Del/, (name) => t(`key_${name}`)))) : h('hr'))));
   menu.hidden = false;
   at.setAttribute?.('aria-expanded', 'true');
   const box = mouse ? { left: at.clientX, top: at.clientY, bottom: at.clientY } : at.getBoundingClientRect();
@@ -317,10 +317,10 @@ app.updatePlayer = () => {
   $('status-state').textContent = station ? app.stateText() : '';
   $('quick').firstElementChild.textContent = station?.name ?? t('myStations');
   $('compact-icon').replaceChildren(stationIcon(station, 38));
-  $('compact-station').textContent = station?.name ?? 'Freqcast';
+  $('compact-station').textContent = station?.name ?? 'Radio XP';
   $('compact-title').textContent = title ?? (station ? app.stateText() : t('chooseStation'));
   $('compact-state').textContent = running && player.isLive ? t('live') : '';
-  $('window-title').textContent = title && station ? `${title} – ${station.name}` : 'Freqcast';
+  $('window-title').textContent = title && station ? `${title} – ${station.name}` : 'Radio XP';
   document.title = $('window-title').textContent;
   app.viz.setActive(state === 'playing');
   const logo = iconUrl(station?.icon) ?? station?.icon ?? '📻';
@@ -344,7 +344,7 @@ function mediaSession(title) {
   const on = app.state.settings.mediaKeys;
   session.playbackState = !player.active ? 'none' : player.state === 'paused' ? 'paused' : 'playing';
   const url = iconUrl(player.station?.icon);
-  session.metadata = player.station ? new MediaMetadata({ title: title ?? player.station.name, artist: title ? player.station.name : 'Freqcast', artwork: url ? [{ src: url }] : [] }) : null;
+  session.metadata = player.station ? new MediaMetadata({ title: title ?? player.station.name, artist: title ? player.station.name : 'Radio XP', artwork: url ? [{ src: url }] : [] }) : null;
   const handlers = { play: () => player.toggle(), pause: () => player.pause(), stop: () => player.stop(), previoustrack: () => app.step(-1), nexttrack: () => app.step(1) };
   // Without its own handler Chromium would still react, so an empty one switches the keys off.
   for (const [name, run] of Object.entries(handlers)) session.setActionHandler(name, on ? run : () => {});
@@ -450,8 +450,8 @@ function drawFrame() {
   const down = 'x1="0" y1="0" x2="0" y2="1"';
   $('frame').setAttribute('viewBox', `0 0 ${w} ${H}`);
   $('frame').innerHTML = `<defs><linearGradient id="f1" ${down}>${stop(0, 'frame1')}${stop(0.12, 'frame2')}${stop(1, 'frame2')}</linearGradient><linearGradient id="f2" ${down}>${stop(0, 'metal1')}${stop(1, 'metal2')}</linearGradient><linearGradient id="f3" ${down}>${stop(0, 'frame1')}${stop(1, 'frame3')}</linearGradient></defs>
-<g stroke="none"><path d="M0 0H${w}V${H}H0Z" fill="url(#f1)"/><path d="M${corner} 38c30 0 28-33 60-33H${w}V38Z" fill="url(#f2)"/><path d="M0 ${H}V${b - 68}C40 ${b - 3} 80 ${b} 140 ${b}H${w}V${H}Z" fill="url(#f2)"/><path d="M500 ${H}c52 0 40-60 92-60H${w}V${H}Z" fill="url(#f3)"/></g>
-<g style="stroke:var(--metal1)"><path d="M0 2H${w}" stroke-width="3" opacity=".6"/><path d="M0 12H${corner - 30}C${corner} 12 ${corner + 5} 5 ${corner + 20} 2" opacity=".55"/><path d="M500 ${H}c52 0 40-60 92-60H${w}"/></g>
+<g stroke="none"><path d="M0 0H${w}V${H}H0Z" fill="url(#f1)"/><path d="M${corner} 38c30 0 28-33 60-33H${w}V38Z" fill="url(#f2)"/><path d="M0 ${H}V${b - 68}C40 ${b - 3} 80 ${b} 140 ${b}H${w}V${H}Z" fill="url(#f2)"/><path d="M516 ${H}c52 0 40-60 92-60H${w}V${H}Z" fill="url(#f3)"/></g>
+<g style="stroke:var(--metal1)"><path d="M0 2H${w}" stroke-width="3" opacity=".6"/><path d="M0 12H${corner - 30}C${corner} 12 ${corner + 5} 5 ${corner + 20} 2" opacity=".55"/><path d="M516 ${H}c52 0 40-60 92-60H${w}"/></g>
 <path d="M0 ${b - 68}C40 ${b - 3} 80 ${b} 140 ${b}H${w}" style="stroke:var(--frame3)" stroke-width="1.5"/>`;
 }
 

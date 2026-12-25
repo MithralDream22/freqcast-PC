@@ -7,11 +7,12 @@ const crypto = require('node:crypto');
 const DEFAULT_SETTINGS = {
   skin: 'blue', language: 'system', volume: 0.75, muted: false, bufferMb: 30, launch: 'off', launchStation: null,
   clipFolder: null, closeToTray: true, mediaKeys: true, view: 'list', visualization: 'starburst', alwaysOnTop: false,
-  lastStation: null, seededCurated: false, trayHintShown: false,
+  textSize: 'large', lastStation: null, seededCurated: false, trayHintShown: false,
 };
 const SETTING_CHECKS = {
   skin: (v) => ['blue', 'amber', 'night', 'sea', 'pine', 'violet', 'rose'].includes(v),
-  language: (v) => ['system', 'en', 'ru', 'es', 'zh'].includes(v),
+  language: (v) => ['system', 'en', 'ru', 'es', 'zh', 'de'].includes(v),
+  textSize: (v) => ['normal', 'large', 'huge'].includes(v),
   volume: (v) => typeof v === 'number' && v >= 0 && v <= 1,
   bufferMb: (v) => [15, 30, 60, 120].includes(v),
   launch: (v) => ['off', 'last', 'station'].includes(v),

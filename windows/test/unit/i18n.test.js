@@ -7,9 +7,9 @@ const { STRINGS } = require('../../src/ui/i18n');
 
 const UI = path.join(__dirname, '../../src/ui');
 
-test('every text exists in all four languages with the same placeholders', () => {
+test('every text exists in all five languages with the same placeholders', () => {
   for (const [key, texts] of Object.entries(STRINGS)) {
-    assert.equal(texts.length, 4, key);
+    assert.equal(texts.length, 5, key);
     const slots = texts.map((s) => [...s.matchAll(/\{\d\}/g)].map(String).sort().join());
     assert.equal(new Set(slots).size, 1, `${key}: ${slots}`);
   }

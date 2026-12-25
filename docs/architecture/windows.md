@@ -1,4 +1,6 @@
-# Desktop program (Windows and Linux)
+# Radio XP, the desktop program (Windows and Linux)
+
+The program is called Radio XP; the data folder, `freqcast.json`, task and timer names keep the old name so that updates find them (ADR-0083).
 
 `windows/` is a standalone Electron app (ADR-0081). Commands, run in that folder: `npm install`, `npm start`, `npm test` (units), `npm run e2e` (drives the real app against local stations, needs ffmpeg; under Linux `xvfb-run -a npm run e2e`; `-- alarm` / `-- -alarm` split the run), `npm run dist` (installer and portable `.exe`, needs Windows), `npm run dist:linux` (AppImage). `.github/workflows/windows.yml` does all of it and attaches the `.exe` files and the AppImage.
 
@@ -15,6 +17,7 @@
 - `player.js` owns playback state; `app.js` menus, dialogs, transport, sleep and alarm; `screens.js` the six tabs. Everything reaches the main process through `host.call(name, ...)`, listed in `api` in `main.js`.
 - HLS is played by `hls.js` in the page. It can rewind as far as the playlist allows but cannot save clips.
 - Skins are CSS variables at the top of `style.css`; the frame is drawn by `drawFrame()` for the current size.
-- Texts: `i18n.js`, one row per key in the order en, ru, es, zh. `<key>_linux` replaces a text on Linux. A unit test fails on missing keys or placeholders.
+- Text size: `settings.textSize` sets the zoom factor in `main.js`, limited so that the smallest window still fits the screen. Page sizes in CSS pixels do not change with it.
+- Texts: `i18n.js`, one row per key in the order en, ru, es, zh, de. German is written for an older reader: plain words, "Sie", no English computer terms (Sender, Aufnahme, Ausschaltzeit). Keep it that way. `<key>_linux` replaces a text on Linux. A unit test fails on missing keys or placeholders.
 
 Environment variables for tests: `FREQCAST_DATA` (data folder), `FREQCAST_DIRECTORY_URL`, `FREQCAST_LOCATION`.

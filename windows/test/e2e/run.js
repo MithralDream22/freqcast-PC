@@ -53,7 +53,12 @@ async function main() {
     page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) problems.push(`console: ${m.text()}`); });
     await page.waitForSelector('body[data-ready]').catch((error) => { throw new Error([error.message, ...problems].join('\n')); });
   };
-  const shot = (name) => page.screenshot({ path: path.join(OUT, `${name}.png`) });
+  // Taken from the window itself, because the browser driver cuts off enlarged pages.
+  const shot = async (name) => {
+    await wait(120);
+    const data = await electron.evaluate(async ({ BrowserWindow }) => (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64'));
+    fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(data, 'base64'));
+  };
   const get = (expression) => page.evaluate(expression);
   const state = () => get('app.player.state');
   const text = (selector) => page.locator(selector).first().innerText();
@@ -270,7 +275,8 @@ async function main() {
     async 'alarm rings at its time'() {
       await tab('alarms');
       await page.click('#content .bar .main');
-      await page.fill('dialog input[type=time]', '06:45');
+      await page.selectOption('dialog .clock select >> nth=0', '06');
+      await page.selectOption('dialog .clock select >> nth=1', '45');
       await page.locator('dialog .day-row button').first().click();
       await shot('10-alarm-window');
       await page.click('dialog footer .main');
@@ -345,17 +351,47 @@ async function main() {
       }
     },
     async 'other languages fit'() {
-      for (const language of ['ru', 'es', 'zh']) {
+      for (const language of ['ru', 'es', 'zh', 'de']) {
         await tab('settings');
         await get(`host.call('setSettings', { language: '${language}' })`);
-        await until(language, () => get(`document.querySelector('#menubar').textContent !== 'FileViewPlayToolsHelp'`));
+        await until(language, () => get(`document.documentElement.lang === '${language}'`));
         await wait(200);
-        for (const name of ['settings', 'library', 'discover', 'alarms', 'now']) {
+        for (const name of ['settings', 'library', 'discover', 'alarms', 'skins', 'now']) {
           await tab(name);
           await shot(`18-${language}-${name}`);
           const wide = await get("[...document.querySelectorAll('#content .btn, .tabs button, .pill')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent)");
           assert.deepEqual(wide, [], `${language} ${name}`);
         }
+      }
+      // Still German here: names of countries and languages may be typed in the reader's own language.
+      await tab('discover');
+      await page.click('[data-by="country"]');
+      await page.fill('.suggest input[type="search"]', 'Frankreich');
+      await until('land', async () => /Hill Radio/.test(await text('.results.item')) && (await page.locator('.results.item').count()) === 1);
+      await shot('18-de-country');
+      await page.click('[data-by="language"]');
+      await page.fill('.suggest input[type="search"]', 'Französisch');
+      await until('sprache', async () => /Hill Radio/.test(await text('.results.item')) && (await page.locator('.results.item').count()) === 1);
+      await page.click('[data-by="name"]');
+      for (let i = 0; i < 5; i++) {
+        await page.click(`#menubar button >> nth=${i}`);
+        await shot(`18-de-menu-${i}`);
+        await page.keyboard.press('Escape');
+      }
+      for (const [name, open] of [['add', () => { app.editStation(null); }], ['alarm', () => { app.screens.alarms.edit(null); }], ['near', () => { app.ask(t('locationTitle'), t('locationText'), t('continue')); }]]) {
+        await page.evaluate(open);
+        await page.waitForSelector('dialog');
+        await shot(`18-de-window-${name}`);
+        await page.click('dialog footer button >> nth=1');
+      }
+      await page.click('.pill[data-action="compact"]');
+      await until('small window', () => get('innerWidth === 420'));
+      await shot('18-de-compact');
+      await page.click('.compact-player [data-action="compact"]');
+      await until('large window', () => get('innerWidth === 1000'));
+      for (const [size, zoom] of [['huge', 1.5], ['normal', 1], ['large', 1.25]]) {
+        await get(`host.call('setSettings', { textSize: '${size}' })`);
+        await until(size, async () => await electron.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getContentSize()[0]) === 1000 * zoom && await get('innerWidth') === 1000);
       }
       await get("host.call('setSettings', { language: 'en' })");
       await electron.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(940, 600));
@@ -419,6 +455,7 @@ async function main() {
   } finally {
     await electron?.close().catch(() => {});
     servers.close();
+    await wait(500);
     fs.rmSync(temp, { recursive: true, force: true, maxRetries: 5 });
   }
   for (const p of problems) console.log(p);

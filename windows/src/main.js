@@ -18,9 +18,12 @@ const REPO = 'MithralDream22/freqcast-PC';
 const ASSETS = path.join(__dirname, '..', 'assets');
 const ICON = path.join(ASSETS, 'icon.png');
 const FULL_MIN = [940, 600];
+const FULL = [1000, 700];
 const COMPACT = [420, 150];
+const ZOOM = { normal: 1, large: 1.25, huge: 1.5 };
 
-if (process.env.FREQCAST_DATA) app.setPath('userData', process.env.FREQCAST_DATA);
+// The folder keeps the program's first name, so that stations saved before it became Radio XP are still there.
+app.setPath('userData', process.env.FREQCAST_DATA || path.join(app.getPath('appData'), 'Freqcast'));
 app.setAppUserModelId('com.freqcast.windows');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
@@ -32,6 +35,7 @@ let clock;
 let resolver;
 let quitting = false;
 let compact = false;
+let zoom = 1;
 let fullBounds = null;
 let playing = null; // { id, station, recorder }
 let sessions = 0;
@@ -44,7 +48,7 @@ const pushState = () => send('state', { stations: library.stations, alarms: libr
 const alarmArg = (argv) => Number(argv.find((a) => a.startsWith('--alarm='))?.slice(8)) || null;
 const program = () => process.env.PORTABLE_EXECUTABLE_FILE || process.env.APPIMAGE || process.execPath;
 const programArgs = () => (app.isPackaged ? '' : `"${app.getAppPath()}" `);
-const clipFolder = () => library.settings.clipFolder || path.join(app.getPath('music'), 'Freqcast');
+const clipFolder = () => library.settings.clipFolder || path.join(app.getPath('music'), 'Radio XP');
 const safeName = (name) => name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/[. ]+$/, '').trim().slice(0, 80) || 'station';
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -54,7 +58,7 @@ else {
     if (alarm) clock.fire(alarm); else showWindow();
   });
   app.whenReady().then(start).catch((error) => {
-    dialog.showErrorBox('Freqcast', String(error?.stack || error));
+    dialog.showErrorBox('Radio XP', String(error?.stack || error));
     app.exit(1);
   });
 }
@@ -86,11 +90,40 @@ function allowStreamsInPlayer() {
   });
 }
 
+/** How much everything is enlarged: the chosen text size, or less where the screen could not hold the window. */
+function wantedZoom(area) {
+  return Math.min(ZOOM[library.settings.textSize] ?? 1, Math.max(1, Math.min(area.width / FULL_MIN[0], area.height / FULL_MIN[1])));
+}
+const zoomed = (size) => size.map((n) => Math.round(n * zoom));
+
+function applyTextSize() {
+  const { workArea } = screen.getDisplayMatching(win.getBounds());
+  const next = wantedZoom(workArea);
+  if (next === zoom) return;
+  const factor = next / zoom;
+  zoom = next;
+  win.webContents.setZoomFactor(zoom);
+  if (compact) {
+    fullBounds = { ...fullBounds, width: Math.round(fullBounds.width * factor), height: Math.round(fullBounds.height * factor) };
+    return;
+  }
+  win.setMinimumSize(...zoomed(FULL_MIN));
+  if (win.isMaximized()) return;
+  const { x, y, width, height } = win.getBounds();
+  const size = [Math.min(workArea.width, Math.round(width * factor)), Math.min(workArea.height, Math.round(height * factor))];
+  win.setBounds({ x: inside(x, size[0], workArea.x, workArea.width), y: inside(y, size[1], workArea.y, workArea.height), width: size[0], height: size[1] });
+}
+const inside = (at, size, start, length) => Math.max(start, Math.min(at, start + length - size));
+
 function createWindow(show) {
+  const { workArea } = screen.getPrimaryDisplay();
+  zoom = wantedZoom(workArea);
+  const [minWidth, minHeight] = zoomed(FULL_MIN);
+  const [width, height] = zoomed(FULL);
   win = new BrowserWindow({
-    width: 1000, height: 700, minWidth: FULL_MIN[0], minHeight: FULL_MIN[1], show: false, frame: false, icon: ICON, title: 'Freqcast',
+    width: Math.min(width, workArea.width), height: Math.min(height, workArea.height), minWidth, minHeight, show: false, frame: false, icon: ICON, title: 'Radio XP',
     backgroundColor: '#0743B8', alwaysOnTop: library.settings.alwaysOnTop,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false, zoomFactor: zoom, spellcheck: false },
   });
   win.loadFile(path.join(__dirname, 'ui', 'index.html'));
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -104,9 +137,9 @@ function createWindow(show) {
     if (!library.settings.trayHintShown) {
       library.setSettings({ trayHintShown: true });
       const content = playerInfo.labels?.trayHint;
-      if (content && process.platform === 'win32') tray?.displayBalloon({ iconType: 'info', title: 'Freqcast', content });
+      if (content && process.platform === 'win32') tray?.displayBalloon({ iconType: 'info', title: 'Radio XP', content });
       // Electron's own notification blocks the whole program while the desktop has no notification service.
-      else if (content) execFile('notify-send', ['--app-name=Freqcast', 'Freqcast', content], () => {});
+      else if (content) execFile('notify-send', ['--app-name=Radio XP', 'Radio XP', content], () => {});
     }
   });
   win.on('closed', () => { win = null; app.quit(); });
@@ -134,7 +167,7 @@ function updateTray() {
   if (!tray || !playerInfo.labels) return;
   const { labels, state, title } = playerInfo;
   const active = state !== 'idle';
-  tray.setToolTip(`Freqcast${title ? ` – ${title}` : ''}`.slice(0, 120));
+  tray.setToolTip(`Radio XP${title ? ` – ${title}` : ''}`.slice(0, 120));
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: labels.open, click: showWindow },
     { type: 'separator' },
@@ -350,11 +383,11 @@ const api = {
       return { error: true };
     }
   },
-  exportStations: () => saveAs('freqcast-stations', 'json', library.exportJson()),
+  exportStations: () => saveAs('radio-xp-stations', 'json', library.exportJson()),
   shareStation: (id) => saveAs(safeName(library.station(id).name), 'json', library.exportJson([library.station(id)])),
 
   // Directory
-  search: (query, by) => directory.search(String(query), ['name', 'tag', 'country', 'language'].includes(by) ? by : 'name'),
+  search: (query, by) => directory.search(String(query), ['name', 'tag', 'countrycode', 'language'].includes(by) ? by : 'name'),
   popular: () => directory.popular(app.getLocaleCountryCode()),
   tags: (prefix) => directory.tags(String(prefix)),
   async nearby() {
@@ -368,6 +401,7 @@ const api = {
   setSettings(changes) {
     const settings = library.setSettings(changes);
     win.setAlwaysOnTop(settings.alwaysOnTop);
+    applyTextSize();
     if (playing?.recorder) playing.recorder.maxBytes = settings.bufferMb * 1024 * 1024;
     pushState();
   },
@@ -409,9 +443,10 @@ const api = {
     if (on) {
       if (win.isMaximized()) win.unmaximize();
       fullBounds = win.getBounds();
-      win.setMinimumSize(...COMPACT);
+      const [small, low] = zoomed(COMPACT);
+      win.setMinimumSize(small, low);
       win.setMaximizable(false);
-      win.setBounds({ x: fullBounds.x + fullBounds.width - COMPACT[0], y: fullBounds.y, width: COMPACT[0], height: COMPACT[1] });
+      win.setBounds({ x: fullBounds.x + fullBounds.width - small, y: fullBounds.y, width: small, height: low });
       win.setResizable(false);
     } else {
       win.setResizable(true);
@@ -419,9 +454,8 @@ const api = {
       const { x, y } = win.getBounds();
       const area = screen.getDisplayMatching(win.getBounds()).workArea;
       const { width, height } = fullBounds;
-      const inside = (at, size, start, length) => Math.max(start, Math.min(at, start + length - size));
-      win.setBounds({ x: inside(x + COMPACT[0] - width, width, area.x, area.width), y: inside(y, height, area.y, area.height), width, height });
-      win.setMinimumSize(...FULL_MIN);
+      win.setBounds({ x: inside(x + zoomed(COMPACT)[0] - width, width, area.x, area.width), y: inside(y, height, area.y, area.height), width, height });
+      win.setMinimumSize(...zoomed(FULL_MIN));
     }
   },
 };

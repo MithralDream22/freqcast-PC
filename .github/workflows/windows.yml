@@ -46,14 +46,14 @@ jobs:
       - name: Keep the program
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Freqcast-Windows
+          name: Radio-XP-Windows
           path: windows/dist/*.exe
           if-no-files-found: error
 
       - name: Use the built program like a person would
         run: npm run e2e
         env:
-          FREQCAST_EXE: ${{ github.workspace }}\windows\dist\win-unpacked\Freqcast.exe
+          FREQCAST_EXE: ${{ github.workspace }}\windows\dist\win-unpacked\Radio XP.exe
 
       - name: Install, start and uninstall
         if: ${{ !cancelled() }}
@@ -94,7 +94,7 @@ jobs:
       - name: Keep the program
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Freqcast-Linux
+          name: Radio-XP-Linux
           path: windows/dist/*.AppImage
           if-no-files-found: error
 

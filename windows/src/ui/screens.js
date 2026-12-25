@@ -97,7 +97,7 @@ class NowScreen {
   updatePlayer() {
     const { player } = app;
     const { station } = player;
-    this.station.textContent = station ? [station.name, station.description].filter(Boolean).join(' · ') : 'Freqcast';
+    this.station.textContent = station ? [station.name, station.description].filter(Boolean).join(' · ') : 'Radio XP';
     this.title.textContent = (station && player.active && player.title) || (!station ? t('chooseStation') : player.state === 'failed' ? '' : app.stateText());
     this.title.title = this.title.textContent;
     this.head.textContent = station?.homepage ? t('visitWebsite') : t('stationInfo');
@@ -248,7 +248,17 @@ class LibraryScreen {
 // ---------------------------------------------------------------- Discover
 
 const GENRES = [['pop', 'genre_pop'], ['rock', 'genre_rock'], ['jazz', 'genre_jazz'], ['news', 'genre_news'], ['talk', 'genre_talk'], ['classical', 'genre_classical'], ['electronic', 'genre_electronic'], ['dance', 'genre_dance'], ['hip hop', 'genre_hiphop'], ['oldies', 'genre_oldies']];
+const GERMAN_GENRES = [['schlager', 'Schlager'], ['volksmusik', 'Volksmusik']];
 const COUNTRIES = ['RU', 'BY', 'US', 'ES', 'DE', 'FR', 'IT', 'GB', 'PL', 'CN'];
+const german = () => language() === 'de';
+const REGION_CODES = Array.from({ length: 676 }, (_, i) => String.fromCharCode(65 + Math.floor(i / 26), 65 + (i % 26)))
+  .filter((code) => Intl.getCanonicalLocales(`und-${code}`)[0] === `und-${code}`); // Leaves out countries that no longer exist, such as DD.
+/** The code of a country or language typed in the reader's own words, or in English. */
+function codeOf(query, codes, nameOf) {
+  const wanted = query.trim().toLowerCase();
+  const names = codes.map((code) => [code, [nameOf(code), nameOf(code, 'en')].map((n) => n.toLowerCase())]).filter(([code, [name]]) => name !== code.toLowerCase());
+  return (names.find(([, both]) => both.includes(wanted)) ?? names.find(([, both]) => wanted.length > 2 && both.some((n) => n.startsWith(wanted))))?.[0];
+}
 const SEARCH_LANGUAGES = ['ru', 'en', 'es', 'de', 'fr', 'it', 'pt', 'pl', 'zh'];
 const languageName = (code, lang = language()) => new Intl.DisplayNames([lang], { type: 'language' }).of(code);
 const countryName = (code, lang = language()) => { try { return new Intl.DisplayNames([lang], { type: 'region' }).of(code); } catch { return code; } };
@@ -256,7 +266,7 @@ const countryName = (code, lang = language()) => { try { return new Intl.Display
 function resultTable(rows) {
   const row = (s) => {
     const have = app.state.stations.find((x) => x.streamUrl === s.url);
-    const place = s.distanceKm !== null ? t('km', s.distanceKm.toFixed(1)) : s.countryCode ? countryName(s.countryCode) : s.country;
+    const place = s.distanceKm !== null ? t('km', s.distanceKm.toLocaleString(language(), { maximumFractionDigits: 1 })) : s.countryCode ? countryName(s.countryCode) : s.country;
     const add = have ? h('span', { style: { 'align-self': 'center' } }, t('added')) : button(t('add'), async (e) => { e.target.disabled = true; const id = await host.call('addListing', s); if (!id) app.toast(t('form_urlTaken')); }, { main: true });
     return h('div.row.item.results.actions-cell', { 'data-uuid': s.uuid },
       h('b', { title: s.name }, s.name, s.sslError && h('span', { title: t('sslWarning') }, ' ⚠')), h('span', { title: place }, place), h('span', { title: s.tags }, s.tags.replaceAll(',', ', ')),
@@ -304,9 +314,9 @@ class DiscoverScreen {
     this.modes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.by === this.by)));
     this.near.setAttribute('aria-pressed', String(this.by === 'nearby'));
     this.suggestions.hidden = true;
-    const chips = this.by === 'country' ? COUNTRIES.map((code) => button(countryName(code), () => this.search(countryName(code, 'en'), 'country')))
-      : this.by === 'language' ? SEARCH_LANGUAGES.map((code) => button(languageName(code), () => this.search(languageName(code, 'en').toLowerCase(), 'language')))
-      : GENRES.map(([tag, key]) => button(t(key), () => this.search(tag, 'tag')));
+    const chips = this.by === 'country' ? (german() ? [...new Set(['DE', 'AT', 'CH', ...COUNTRIES])] : COUNTRIES).map((code) => button(countryName(code), () => this.search(code, 'countrycode')))
+      : this.by === 'language' ? (german() ? [...new Set(['de', ...SEARCH_LANGUAGES])] : SEARCH_LANGUAGES).map((code) => button(languageName(code), () => this.search(languageName(code, 'en').toLowerCase(), 'language')))
+      : [...(german() ? GERMAN_GENRES.map(([tag, name]) => button(name, () => this.search(tag, 'tag'))) : []), ...GENRES.map(([tag, key]) => button(t(key), () => this.search(tag, 'tag')))];
     this.chips.replaceChildren(...chips);
   }
 
@@ -352,7 +362,14 @@ class DiscoverScreen {
     clearTimeout(this.timer);
     this.suggestions.hidden = true;
     if (!query) return this.popular();
-    return this.load(() => t('results'), () => host.call('search', query, by));
+    if (by === 'country') {
+      by = 'countrycode';
+      query = codeOf(query, REGION_CODES, countryName);
+    } else if (by === 'language') {
+      const code = codeOf(query, SEARCH_LANGUAGES, languageName);
+      if (code) query = languageName(code, 'en').toLowerCase();
+    }
+    return this.load(() => t('results'), () => (query ? host.call('search', query, by) : []));
   }
 
   typed() {
@@ -447,13 +464,17 @@ class AlarmScreen {
     const { stations } = app.state;
     if (!stations.length) { app.toast(t('alarmNeedsStation')); return; }
     const days = new Set(alarm?.days ?? []);
-    const time = h('input.field', { type: 'time', required: true, value: alarm?.time ?? '07:00' });
+    // Two lists instead of a time field, which would show AM and PM whenever the computer itself is in English.
+    const [hour, minute] = (alarm?.time ?? '07:00').split(':');
+    const digits = (label, count, chosen) => h('select.field', { 'aria-label': label }, Array.from({ length: count }, (_, i) => h('option', { value: pad(i), selected: pad(i) === chosen }, pad(i))));
+    const hours = digits(t('hour'), 24, hour);
+    const minutes = digits(t('minute'), 60, minute);
     const station = h('select.field', {}, stations.map((s) => h('option', { value: s.id, selected: s.id === (alarm?.stationId ?? app.player.station?.id) }, s.name)));
     const dayButtons = WEEK.map((d) => button(dayName(d, 'short'), (e) => { if (!days.delete(d)) days.add(d); e.currentTarget.setAttribute('aria-pressed', String(days.has(d))); }, { pressed: days.has(d), 'aria-label': dayName(d, 'long') }));
     await app.dialog(t('editAlarm'), [
-      h('label', {}, t('time'), time), h('label', {}, t('station', '').replace(/[:：\s]+$/, ''), station),
+      h('div', {}, t('time'), h('div.clock', {}, hours, h('b', {}, ':'), minutes)), h('label', {}, t('station', '').replace(/[:：\s]+$/, ''), station),
       h('div', {}, t('days'), h('div.day-row', { style: { margin: '4px 0' } }, dayButtons), h('small', {}, t('daysHint'))),
-    ], t('save'), () => host.call('saveAlarm', { id: alarm?.id ?? null, time: time.value, stationId: Number(station.value), days: [...days], enabled: true }));
+    ], t('save'), () => host.call('saveAlarm', { id: alarm?.id ?? null, time: `${hours.value}:${minutes.value}`, stationId: Number(station.value), days: [...days], enabled: true }));
   }
 }
 
@@ -493,7 +514,7 @@ class SettingsScreen {
     const group = (title, ...rows) => h('fieldset', {}, h('legend', {}, title), rows);
     this.element.replaceChildren(h('div.bar.top', {}, h('b', {}, t('settings'))), h('div.scroll', {}, h('div.settings', {}, h('div', {},
       group(t('playback'),
-        line(t('playOnOpen'), choice('launch', [['off', t('off')], ['last', t('lastStation')], ['station', t('specificStation')]])),
+        line(t('playOnOpen'), choice('launch', [['off', t('launchOff')], ['last', t('lastStation')], ['station', t('specificStation')]])),
         settings.launch === 'station' && line(t('whichStation'), choice('launchStation', stations.map((s) => [s.id, s.name]))),
         line(t('bufferSize'), choice('bufferMb', [[15, 12], [30, 25], [60, 50], [120, 100]].map(([mb, min]) => [mb, t('bufferValue', mb, min)]))),
         h('div.setting', {}, h('span', {}, t('saveClipsTo')), h('div.path', {}, h('span', { title: app.clipFolder }, h('bdi', {}, app.clipFolder)), button(t('change'), async () => { app.clipFolder = await host.call('chooseClipFolder'); this.build(); })))),
@@ -502,7 +523,7 @@ class SettingsScreen {
         check(t('closeToTray'), settings.closeToTray, (closeToTray) => app.set({ closeToTray })),
         check(t('mediaKeys'), settings.mediaKeys, (mediaKeys) => app.set({ mediaKeys })))),
     h('div', {},
-      group(t('appearance'), line(t('skin'), choice('skin', SKINS.map((s) => [s, skinName(s)]))), line(t('language'), choice('language', [['system', t('systemDefault')], ['en', 'English'], ['ru', 'Русский'], ['es', 'Español'], ['zh', '简体中文']]))),
+      group(t('appearance'), line(t('textSize'), choice('textSize', ['normal', 'large', 'huge'].map((s) => [s, t(`size_${s}`)]))), line(t('skin'), choice('skin', SKINS.map((s) => [s, skinName(s)]))), line(t('language'), choice('language', [['system', t('systemDefault')], ['de', 'Deutsch'], ['en', 'English'], ['ru', 'Русский'], ['es', 'Español'], ['zh', '简体中文']]))),
       group(t('backup'), h('div.buttons', {}, button(t('importStations'), app.actions.importStations), button(t('exportStations'), app.actions.exportStations), button(t('restoreCurated'), app.actions.restoreCurated)), h('div', {}, t('backupHint'))),
       group(t('support'), h('div.buttons', {}, button(t('checkUpdates'), app.actions.checkUpdates), button(t('projectPage'), () => host.call('openProject')), button(t('about'), app.actions.about)))))));
   }

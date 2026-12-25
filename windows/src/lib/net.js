@@ -3,9 +3,9 @@
 // certificate store, Shoutcast "ICY 200 OK" replies); unit tests use Node's own fetch.
 
 /** Sent to stations. The same value is used when checking and when playing, as some servers filter by it. */
-const STREAM_USER_AGENT = 'Mozilla/5.0 (compatible; Freqcast/2.0)';
+const STREAM_USER_AGENT = 'Mozilla/5.0 (compatible; RadioXP/2.0)';
 /** Sent to the Radio Browser directory and GitHub, which ask clients to identify themselves. */
-const APP_USER_AGENT = 'Freqcast/2.0 (github.com/z0rats/freqcast)';
+const APP_USER_AGENT = 'RadioXP/2.0';
 const MAX_TEXT_BYTES = 2_000_000;
 
 let fetchImpl = (...args) => globalThis.fetch(...args);

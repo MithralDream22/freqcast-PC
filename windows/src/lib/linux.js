@@ -20,7 +20,7 @@ const unitPath = (s) => `"${unitText(s).replace(/[\\"]/g, '\\$&')}"`;
 
 function timerUnit(alarm, at, wake) {
   return `[Unit]
-Description=Freqcast alarm ${alarm.time}
+Description=Radio XP alarm ${alarm.time}
 
 [Timer]
 OnCalendar=${calendar(alarm, at)}
@@ -33,7 +33,7 @@ WantedBy=timers.target
 
 function serviceUnit(alarm, program, prefixArgs) {
   return `[Unit]
-Description=Freqcast alarm ${alarm.time}
+Description=Radio XP alarm ${alarm.time}
 
 [Service]
 Type=exec
@@ -75,14 +75,14 @@ async function syncTimers({ alarms, program, prefixArgs, folder, nextRing, run }
   }
 }
 
-/** Reads (without `enabled`) or changes whether Freqcast starts at login. */
+/** Reads (without `enabled`) or changes whether Radio XP starts at login. */
 function autostart({ program, prefixArgs, enabled }) {
   const file = path.join(configHome(), 'autostart', 'freqcast.desktop');
   if (enabled) {
     // The desktop entry format unescapes twice: once as a string, once as a quoted argument.
     const quoted = program.replace(/["`$\\]/g, '\\$&').replace(/\\/g, '\\\\').replace(/%/g, '%%');
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, `[Desktop Entry]\nType=Application\nName=Freqcast\nExec="${quoted}" ${prefixArgs}--hidden\nTerminal=false\n`);
+    fs.writeFileSync(file, `[Desktop Entry]\nType=Application\nName=Radio XP\nExec="${quoted}" ${prefixArgs}--hidden\nTerminal=false\n`);
   } else if (enabled === false) {
     fs.rmSync(file, { force: true });
   }

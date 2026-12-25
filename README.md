@@ -54,15 +54,15 @@ I wanted a player that simply plays internet radio well, stores everything local
 
 Freqcast started as that personal project and gradually evolved into a fully featured open-source player.
 
-## 🖥️ Freqcast for Windows and Linux
+## 🖥️ Radio XP for Windows and Linux
 
-<img src="windows/screenshot.png" alt="Freqcast for Windows, playing a station in the Classic Blue skin" width="640" />
+<img src="windows/screenshot.png" alt="Radio XP, playing a station in the Classic Blue skin" width="640" />
 
-The `windows/` folder holds a Windows 10/11 program in the style of the old Windows Media Player, with seven skins and a compact player. It finds streams from station websites, searches Radio Browser, rewinds and saves clips, and has a sleep timer and alarms. Station backups work in both apps.
+Radio XP, in the `windows/` folder, is a Windows 10/11 and Linux program based on Freqcast, in the style of the old Windows Media Player, with seven skins and a compact player. It finds streams from station websites, searches Radio Browser, rewinds and saves clips, and has a sleep timer and alarms. Station backups work in both apps. It speaks English, German, Russian, Spanish and Simplified Chinese, and has three text sizes.
 
-Get the `.exe` from the latest "Windows app" run under Actions: `Freqcast-Setup` installs it, `Freqcast-Portable` runs without installing. The files are not signed, so Windows may show "Windows protected your PC"; choose **More info → Run anyway**. To build it yourself, run `npm install` and `npm run dist` in `windows/` on Windows.
+Get the `.exe` from the latest "Windows app" run under Actions: `Radio-XP-Setup` installs it, `Radio-XP-Portable` runs without installing. The files are not signed, so Windows may show "Windows protected your PC"; choose **More info → Run anyway**. To build it yourself, run `npm install` and `npm run dist` in `windows/` on Windows.
 
-**Linux:** the same run has `Freqcast-Linux` with an AppImage (x86_64). Make it executable (`chmod +x`) and open it. "Near me" is not available there, and alarms while Freqcast is closed need systemd. To build it, run `npm run dist:linux` in `windows/`.
+**Linux:** the same run has `Radio-XP-Linux` with an AppImage (x86_64). Make it executable (`chmod +x`) and open it. "Near me" is not available there, and alarms while Radio XP is closed need systemd. To build it, run `npm run dist:linux` in `windows/`.
 
 ## 📲 Install on your phone
 

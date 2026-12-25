@@ -66,6 +66,7 @@ function startServers(folder) {
       else if (q.get('name')) json(rows.filter((r) => r.name.toLowerCase().includes(q.get('name').toLowerCase())));
       else if (q.get('tag')) json(rows.filter((r) => r.tags.includes(q.get('tag'))));
       else if (q.get('country')) json(rows.filter((r) => r.country === q.get('country')));
+      else if (q.get('countrycode')) json(rows.filter((r) => r.countrycode === q.get('countrycode')));
       else if (q.get('language')) json(rows.filter((r) => r.language === q.get('language')));
       else json(rows);
     } else if (url.pathname === '/json/tags') json([{ name: 'jazz', stationcount: 40 }, { name: 'smooth jazz', stationcount: 90 }]);
