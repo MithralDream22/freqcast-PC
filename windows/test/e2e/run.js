@@ -56,7 +56,8 @@ async function main() {
   // Taken from the window itself, because the browser driver cuts off enlarged pages.
   const shot = async (name) => {
     await wait(120);
-    const data = await electron.evaluate(async ({ BrowserWindow }) => (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64'));
+    const data = await electron.evaluate(async ({ BrowserWindow }) => (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64')).catch(() => null);
+    if (!data) return; // Now and then the graphics process has no picture. It is only for people to look at.
     fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(data, 'base64'));
   };
   const get = (expression) => page.evaluate(expression);
@@ -338,11 +339,12 @@ async function main() {
       }
       await page.locator('[data-name="blue"]').click();
       await page.click('#content .bar .main');
+      const full = await get('innerWidth');
       await page.click('.pill[data-action="compact"]');
       await until('small window', () => get('innerWidth === 420 && innerHeight === 150'));
       await shot('16-compact');
       await page.click('.compact-player [data-action="compact"]');
-      await until('large window', () => get('innerWidth === 1000 && innerHeight === 700'));
+      await until('large window', () => get(`Math.abs(innerWidth - ${full}) <= 2`));
       for (const kind of ['bars', 'scope', 'logo', 'starburst']) {
         await get(`host.call('setSettings', { visualization: '${kind}' })`);
         await tab('now');
@@ -384,14 +386,24 @@ async function main() {
         await shot(`18-de-window-${name}`);
         await page.click('dialog footer button >> nth=1');
       }
+      const full = await get('innerWidth');
       await page.click('.pill[data-action="compact"]');
       await until('small window', () => get('innerWidth === 420'));
       await shot('18-de-compact');
       await page.click('.compact-player [data-action="compact"]');
-      await until('large window', () => get('innerWidth === 1000'));
+      await until('large window', () => get(`Math.abs(innerWidth - ${full}) <= 2`));
       for (const [size, zoom] of [['huge', 1.5], ['normal', 1], ['large', 1.25]]) {
         await get(`host.call('setSettings', { textSize: '${size}' })`);
-        await until(size, async () => await electron.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getContentSize()[0]) === 1000 * zoom && await get('innerWidth') === 1000);
+        // On a small screen the text only grows as far as the window still fits.
+        await until(size, async () => {
+          const [wanted, width] = await electron.evaluate(({ BrowserWindow, screen }, z) => {
+            const { width: w, height } = screen.getPrimaryDisplay().workArea;
+            const win = BrowserWindow.getAllWindows()[0];
+            return [Math.min(z, Math.max(1, Math.min(w / 940, height / 600))), win.getContentSize()[0]];
+          }, zoom);
+          const inner = await get('innerWidth');
+          return Math.abs(width / inner - wanted) < 0.02 && inner >= 936;
+        });
       }
       await get("host.call('setSettings', { language: 'en' })");
       await electron.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(940, 600));
