@@ -12,6 +12,12 @@ const { startServers } = require('./servers');
 const ROOT = path.join(__dirname, '../..');
 const OUT = path.join(__dirname, 'out');
 const PACKED = process.env.FREQCAST_EXE;
+/** Lists the systemd timers, or null where no user session of systemd runs. */
+const userTimers = (() => {
+  if (process.platform !== 'linux') return null;
+  const list = () => execFileSync('systemctl', ['--user', 'list-timers', '--all', '--full', '--no-pager'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+  try { list(); return list; } catch { return null; }
+})();
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 // `run.js alarm` runs only the steps with that word, `run.js -alarm` all others, so two runs can share the work.
 const filter = process.argv[2] ?? '';
@@ -239,6 +245,17 @@ async function main() {
       await page.getByRole('button', { name: /^Import/ }).click();
       await until('imported', () => get("app.state.stations.some((s) => s.name === 'Page Radio Two')"));
     },
+    async 'starts at login on Linux'() {
+      if (process.platform !== 'linux') return;
+      const box = page.locator('#content .check input').first();
+      await tab('settings');
+      await box.check();
+      await until('entry', () => get("app.startWithWindows"));
+      const entry = path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'autostart', 'freqcast.desktop');
+      assert.match(fs.readFileSync(entry, 'utf8'), /^Exec=".+" (".+" )?--hidden$/m);
+      await box.uncheck();
+      await until('entry removed', () => !fs.existsSync(entry));
+    },
     async 'sleep timer fades and stops'() {
       await play('Harbour Jazz');
       await until('playing', async () => await state() === 'playing');
@@ -263,6 +280,11 @@ async function main() {
         await until('scheduled task', () => /Freqcast\\[0-9a-f]{8}-\d+/.test(tasks()));
         console.log(`     ${tasks().split('\n').find((l) => l.includes('Freqcast')).slice(0, 300)}`);
       }
+      if (userTimers) {
+        await until('timer', () => /freqcast-alarm-\w+-\d+\.timer/.test(userTimers()));
+        const unit = userTimers().match(/freqcast-alarm-\S+\.timer/)[0];
+        console.log(`     ${unit}: ${execFileSync('systemctl', ['--user', 'show', unit, '-p', 'ActiveState,WakeSystem,NextElapseUSecRealtime']).toString().replaceAll('\n', ' ')}`);
+      }
       await get("app.setSleep(30, true)");
       await shot('11-alarms');
       // The next full minute may be up to 60 s away, so the clock itself is asked to ring.
@@ -276,6 +298,7 @@ async function main() {
       await page.locator('.toast button', { hasText: 'Stop' }).click();
       await until('stopped', async () => await state() === 'idle' && await get('!app.alarm'));
       await get("app.state.alarms.forEach((a) => host.call('removeAlarm', a.id))");
+      if (userTimers) await until('timers removed', () => !userTimers().includes('freqcast-alarm-'));
       if (process.platform === 'win32') await until('tasks removed', () => !execFileSync('schtasks', ['/Query', '/FO', 'CSV']).toString().includes('Freqcast'));
     },
     async 'menus and keyboard'() {
@@ -357,6 +380,18 @@ async function main() {
       assert.equal(await get('document.documentElement.dataset.skin'), 'amber');
       await until('plays again', () => get('app.player.state === "playing" && app.player.station.name === "Harbour Jazz"'));
       assert.ok(await get('Math.abs(app.player.audio.volume - 0.4) < 0.001'));
+    },
+    async 'a scheduled task opens the program ringing'() {
+      const id = await get("app.state.stations.find((s) => s.name === 'Harbour Jazz').id");
+      await get(`host.call('saveAlarm', { id: null, time: '03:33', days: [2], stationId: ${id}, enabled: true })`);
+      const alarm = await until('saved', () => get("app.state.alarms.find((a) => a.time === '03:33')?.id"));
+      await electron.close();
+      await launch(`--alarm=${alarm}`);
+      await until('rings', () => get('!!app.alarm && app.player.state === "playing"'));
+      assert.match(await text('.toast'), /03:33/);
+      await page.locator('.toast button', { hasText: 'Stop' }).click();
+      await get(`host.call('removeAlarm', ${alarm})`);
+      await until('removed', () => get(`!app.state.alarms.some((a) => a.id === ${alarm})`));
     },
     async 'a script-made player is found'() {
       const result = await get(`host.call('resolve', '${servers.base}/scripted')`);

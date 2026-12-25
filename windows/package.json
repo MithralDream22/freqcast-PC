@@ -1,8 +1,8 @@
 {
   "name": "freqcast-windows",
   "productName": "Freqcast",
-  "version": "0.1.0",
-  "description": "Internet radio player for Windows, based on the Freqcast Android app",
+  "version": "0.2.0",
+  "description": "Internet radio player for Windows and Linux, based on the Freqcast Android app",
   "main": "src/main.js",
   "license": "GPL-3.0-only",
   "author": "Freqcast contributors",
@@ -11,7 +11,8 @@
     "start": "electron .",
     "test": "node --test test/unit/*.test.js",
     "e2e": "node test/e2e/run.js",
-    "dist": "electron-builder --win --x64"
+    "dist": "electron-builder --win --x64",
+    "dist:linux": "electron-builder --linux --x64"
   },
   "build": {
     "appId": "com.freqcast.windows",
@@ -44,7 +45,24 @@
     },
     "portable": {
       "artifactName": "Freqcast-Portable-${version}.exe"
-    }
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "assets/icon.png",
+      "category": "AudioVideo",
+      "executableName": "freqcast",
+      "artifactName": "Freqcast-${version}-x86_64.AppImage",
+      "desktop": {
+        "entry": {
+          "Categories": "AudioVideo;Audio;Player;",
+          "StartupWMClass": "freqcast"
+        }
+      },
+      "description": "Internet radio player"
+    },
+    "publish": null
   },
   "dependencies": {
     "hls.js": "1.7.5"
@@ -53,5 +71,6 @@
     "electron": "45.8.2",
     "electron-builder": "26.18.0",
     "playwright-core": "1.66.1"
-  }
+  },
+  "desktopName": "freqcast.desktop"
 }

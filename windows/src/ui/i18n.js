@@ -12,6 +12,7 @@ const STRINGS = {
   exit: ['Exit', 'Выход', 'Salir', '退出'],
   openApp: ['Open Freqcast', 'Открыть Freqcast', 'Abrir Freqcast', '打开 Freqcast'],
   trayHint: ['Freqcast keeps running here. Right-click the icon to exit.', 'Freqcast продолжает работать здесь. Чтобы выйти, щёлкните значок правой кнопкой.', 'Freqcast sigue funcionando aquí. Haz clic derecho en el icono para salir.', 'Freqcast 仍在此处运行。右键单击图标可退出。'],
+  trayHint_linux: ['Freqcast keeps playing in the background. To exit, right-click its tray icon, or open it again and choose File, Exit.', 'Freqcast продолжает играть в фоне. Чтобы выйти, щёлкните значок в трее правой кнопкой или снова откройте программу и выберите «Файл», «Выход».', 'Freqcast sigue sonando en segundo plano. Para salir, haz clic derecho en su icono de la bandeja, o ábrelo de nuevo y elige Archivo, Salir.', 'Freqcast 仍在后台播放。要退出，请右键单击托盘图标，或再次打开程序并选择“文件”>“退出”。'],
   nowPlaying: ['Now Playing', 'Сейчас играет', 'Suena ahora', '正在播放'],
   library: ['Station Library', 'Мои станции', 'Mis emisoras', '电台库'],
   discover: ['Discover Stations', 'Поиск станций', 'Descubrir emisoras', '发现电台'],
@@ -176,6 +177,7 @@ const STRINGS = {
   newAlarm: ['New alarm…', 'Новый будильник…', 'Nueva alarma…', '新建闹钟…'],
   editAlarm: ['Alarm', 'Будильник', 'Alarma', '闹钟'],
   alarmHint: ['An alarm can wake a sleeping PC if Windows allows wake timers. It cannot turn on a PC that is shut down.', 'Будильник может вывести ПК из сна, если Windows разрешает таймеры пробуждения. Выключенный ПК он не включит.', 'Una alarma puede activar un PC suspendido si Windows permite los temporizadores. No puede encender un PC apagado.', '如果 Windows 允许唤醒定时器，闹钟可以唤醒睡眠中的电脑，但无法启动已关机的电脑。'],
+  alarmHint_linux: ['An alarm can wake a sleeping computer if your system allows it. It cannot turn on a computer that is shut down.', 'Будильник может вывести компьютер из сна, если система это разрешает. Выключенный компьютер он не включит.', 'Una alarma puede activar un equipo suspendido si el sistema lo permite. No puede encender un equipo apagado.', '如果系统允许，闹钟可以唤醒睡眠中的电脑，但无法启动已关机的电脑。'],
   noAlarms: ['No alarms yet', 'Будильников пока нет', 'Aún no hay alarmas', '暂无闹钟'],
   alarmNeedsStation: ['Add a station first, then set an alarm', 'Сначала добавьте станцию', 'Añade primero una emisora', '请先添加电台'],
   time: ['Time', 'Время', 'Hora', '时间'],
@@ -189,6 +191,7 @@ const STRINGS = {
   keepListening: ['Keep listening', 'Слушать дальше', 'Seguir escuchando', '继续收听'],
   alarmBackup: ['The station did not start, so Freqcast is playing a tone.', 'Станция не включилась, поэтому звучит сигнал.', 'La emisora no arrancó, así que suena un tono.', '电台未能播放，因此播放提示音。'],
   taskFailed: ['Windows did not accept the alarm task. Alarms ring only while Freqcast is open.', 'Windows не приняла задание будильника. Он сработает, только пока Freqcast открыт.', 'Windows no aceptó la tarea de alarma. Solo sonará con Freqcast abierto.', 'Windows 未接受闹钟任务。只有在 Freqcast 打开时闹钟才会响。'],
+  taskFailed_linux: ['The system did not accept the alarm timer. Alarms ring only while Freqcast is open.', 'Система не приняла таймер будильника. Он сработает, только пока Freqcast открыт.', 'El sistema no aceptó el temporizador de la alarma. Solo sonará con Freqcast abierto.', '系统未接受闹钟定时器。只有在 Freqcast 打开时闹钟才会响。'],
   useSkin: ['Use skin', 'Применить', 'Usar aspecto', '应用外观'],
   skinHint: ['Double-click a skin to use it.', 'Дважды щёлкните обложку, чтобы применить её.', 'Haz doble clic en un aspecto para usarlo.', '双击外观即可应用。'],
   inUse: ['In use', 'Используется', 'En uso', '使用中'],
@@ -208,7 +211,9 @@ const STRINGS = {
   bufferValue: ['{0} MB (about {1} min)', '{0} МБ (около {1} мин)', '{0} MB (unos {1} min)', '{0} MB（约 {1} 分钟）'],
   saveClipsTo: ['Save clips to', 'Папка для клипов', 'Guardar clips en', '片段保存到'],
   change: ['Change…', 'Изменить…', 'Cambiar…', '更改…'],
+  system: ['System', 'Система', 'Sistema', '系统'],
   startWithWindows: ['Start with Windows', 'Запускать вместе с Windows', 'Iniciar con Windows', '随 Windows 启动'],
+  startWithWindows_linux: ['Start when I log in', 'Запускать при входе в систему', 'Iniciar al entrar en la sesión', '登录时启动'],
   closeToTray: ['Keep playing in the system tray when closed', 'При закрытии продолжать играть в области уведомлений', 'Seguir sonando en la bandeja al cerrar', '关闭后在系统托盘中继续播放'],
   mediaKeys: ['Use the keyboard media keys', 'Использовать мультимедийные клавиши', 'Usar las teclas multimedia', '使用键盘媒体键'],
   appearance: ['Appearance', 'Внешний вид', 'Apariencia', '外观'],
@@ -238,13 +243,15 @@ const STRINGS = {
 
 const LANGUAGES = ['en', 'ru', 'es', 'zh'];
 let languageIndex = 0;
+let variant = '';
 
-/** `choice` is a language code or `system`; `locale` is the Windows language. */
-function setLanguage(choice, locale) {
+/** `choice` is a language code or `system`; `locale` is the system's language. On Linux, `key_linux` replaces `key` where it exists. */
+function setLanguage(choice, locale, platform) {
+  if (platform) variant = `_${platform}`;
   languageIndex = Math.max(0, LANGUAGES.indexOf((choice === 'system' ? locale : choice).slice(0, 2).toLowerCase()));
   document.documentElement.lang = LANGUAGES[languageIndex];
 }
 const language = () => (languageIndex === 3 ? 'zh-CN' : LANGUAGES[languageIndex]);
-const t = (key, ...values) => STRINGS[key][languageIndex].replace(/\{(\d)\}/g, (_, i) => values[i]);
+const t = (key, ...values) => (STRINGS[key + variant] ?? STRINGS[key])[languageIndex].replace(/\{(\d)\}/g, (_, i) => values[i]);
 
 if (typeof module !== 'undefined') module.exports = { STRINGS };

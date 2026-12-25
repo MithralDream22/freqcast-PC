@@ -431,7 +431,7 @@ const MENUS = () => {
   const { settings } = app.state;
   return [
     [t('file'), [[t('addStation'), () => app.editStation(null), { key: 'Ctrl+N' }], null, [t('importStations'), a.importStations, { key: 'Ctrl+O' }], [t('exportStations'), a.exportStations, { key: 'Ctrl+S' }], [t('openClips'), () => host.call('openClips')], null, [t('close'), a.close, { key: 'Ctrl+W' }], [t('exit'), () => host.call('window', 'exit'), { key: 'Ctrl+Q' }]]],
-    [t('view'), [...TABS.map(([name, key], i) => [t(key), () => app.show(name), { key: `Ctrl+${i + 1}`, checked: app.current === name }]), null, [t('compactPlayer'), a.compact, { key: 'Ctrl+M' }], [t('fullScreen'), a.fullScreen, { key: 'F11' }], [t('alwaysOnTop'), () => app.set({ alwaysOnTop: !settings.alwaysOnTop }), { checked: settings.alwaysOnTop }]]],
+    [t('view'), [...TABS.map(([name, key], i) => [t(key), () => app.show(name), { key: `Ctrl+${i + 1}`, checked: app.current === name }]), null, [t('compactPlayer'), a.compact, { key: 'Ctrl+M' }], [t('fullScreen'), a.fullScreen, { key: 'F11' }], ...(app.canStayOnTop ? [[t('alwaysOnTop'), () => app.set({ alwaysOnTop: !settings.alwaysOnTop }), { checked: settings.alwaysOnTop }]] : [])]],
     [t('playMenu'), [[player.active && player.state !== 'paused' ? t('pause') : t('play'), a.toggle, { key: 'Space' }], [t('stop'), a.stop, { key: 'Ctrl+.', disabled: player.state === 'idle' }], [t('previous'), a.previous, { key: 'Ctrl+←' }], [t('next'), a.next, { key: 'Ctrl+→' }], null,
       [t('rewind10'), a.back, { key: '←', disabled: !player.rewindable }], [t('forward10'), a.forward, { key: '→', disabled: !player.rewindable }], [t('goLive'), a.goLive, { key: 'Ctrl+L', disabled: !player.rewindable }], null,
       [t('volumeUp'), a.louder, { key: '+' }], [t('volumeDown'), a.quieter, { key: '−' }], [player.muted ? t('unmute') : t('mute'), a.mute, { key: 'M' }], null, [t('copyTitle'), a.copyTitle, { key: 'Ctrl+T', disabled: !player.title }]]],
@@ -509,9 +509,9 @@ function shortcuts(e) {
 
 async function begin() {
   const start = await host.call('init');
-  Object.assign(app, { base: start.base, version: start.version, locale: start.locale, clipFolder: start.clipFolder, startWithWindows: start.startWithWindows });
+  Object.assign(app, { base: start.base, version: start.version, locale: start.locale, clipFolder: start.clipFolder, startWithWindows: start.startWithWindows, platform: start.platform, canLocate: start.canLocate, canStayOnTop: start.canStayOnTop });
   app.state = { stations: start.stations, alarms: start.alarms, settings: start.settings };
-  setLanguage(start.settings.language, start.locale);
+  setLanguage(start.settings.language, start.locale, start.platform);
   app.player = new Player(start.base);
   app.player.volume = start.settings.volume;
   app.player.muted = start.settings.muted;

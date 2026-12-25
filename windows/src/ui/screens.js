@@ -289,7 +289,7 @@ class DiscoverScreen {
     this.element.replaceChildren(
       h('form.bar.top', { onsubmit: (e) => { e.preventDefault(); this.find(); } }, h('b', {}, t('addFromLink')), h('div.suggest', {}, this.linkField), this.findButton),
       this.stage,
-      h('div.bar', {}, h('b', {}, t('searchDirectory')), h('div.suggest', { onfocusout: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) this.suggestions.hidden = true; } }, this.field, this.suggestions), ...this.modes, this.near),
+      h('div.bar', {}, h('b', {}, t('searchDirectory')), h('div.suggest', { onfocusout: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) this.suggestions.hidden = true; } }, this.field, this.suggestions), ...this.modes, app.canLocate && this.near),
       this.chips, this.heading, this.results,
     );
     this.setMode();
@@ -497,7 +497,7 @@ class SettingsScreen {
         settings.launch === 'station' && line(t('whichStation'), choice('launchStation', stations.map((s) => [s.id, s.name]))),
         line(t('bufferSize'), choice('bufferMb', [[15, 12], [30, 25], [60, 50], [120, 100]].map(([mb, min]) => [mb, t('bufferValue', mb, min)]))),
         h('div.setting', {}, h('span', {}, t('saveClipsTo')), h('div.path', {}, h('span', { title: app.clipFolder }, h('bdi', {}, app.clipFolder)), button(t('change'), async () => { app.clipFolder = await host.call('chooseClipFolder'); this.build(); })))),
-      group('Windows',
+      group(app.platform === 'win32' ? 'Windows' : t('system'),
         check(t('startWithWindows'), app.startWithWindows, async (on) => { app.startWithWindows = await host.call('startWithWindows', on); this.build(); }),
         check(t('closeToTray'), settings.closeToTray, (closeToTray) => app.set({ closeToTray })),
         check(t('mediaKeys'), settings.mediaKeys, (mediaKeys) => app.set({ mediaKeys })))),

@@ -1,5 +1,5 @@
 'use strict';
-// When alarms ring, and the Windows scheduled tasks that wake a sleeping PC for them.
+// When alarms ring, and the scheduled tasks that wake a sleeping PC for them.
 const { execFile } = require('node:child_process');
 const crypto = require('node:crypto');
 
@@ -42,6 +42,7 @@ const run = (file, args, input) => new Promise((resolve, reject) => {
 
 /** One task per enabled alarm, in a `Freqcast` folder that is rebuilt each time. */
 async function syncTasks({ alarms, program, prefixArgs = '', folder }) {
+  if (process.platform === 'linux') { await require('./linux').syncTimers({ alarms, program, prefixArgs, folder, nextRing, run }); return; }
   if (process.platform !== 'win32') return;
   const fs = require('node:fs/promises');
   const path = require('node:path');

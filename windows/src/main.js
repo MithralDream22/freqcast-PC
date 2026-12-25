@@ -10,6 +10,7 @@ const { Library } = require('./lib/library');
 const { Recorder } = require('./lib/recorder');
 const { startServer } = require('./lib/server');
 const { AlarmClock, syncTasks } = require('./lib/alarms');
+const { autostart } = require('./lib/linux');
 const { sniff } = require('./lib/sniffer');
 const { parse } = require('./lib/playlists');
 
@@ -41,7 +42,7 @@ const undo = new Map();
 const send = (channel, ...args) => { if (win && !win.isDestroyed()) win.webContents.send(channel, ...args); };
 const pushState = () => send('state', { stations: library.stations, alarms: library.alarms, settings: library.settings });
 const alarmArg = (argv) => Number(argv.find((a) => a.startsWith('--alarm='))?.slice(8)) || null;
-const program = () => process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+const program = () => process.env.PORTABLE_EXECUTABLE_FILE || process.env.APPIMAGE || process.execPath;
 const programArgs = () => (app.isPackaged ? '' : `"${app.getAppPath()}" `);
 const clipFolder = () => library.settings.clipFolder || path.join(app.getPath('music'), 'Freqcast');
 const safeName = (name) => name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/[. ]+$/, '').trim().slice(0, 80) || 'station';
@@ -69,6 +70,7 @@ async function start() {
   createTray();
   clock = new AlarmClock(() => library.alarms, ring);
   clock.start();
+  if (process.platform === 'linux' && loginItem()) loginItem(true); // The AppImage may have been moved or replaced.
   updateTasks();
 }
 
@@ -101,7 +103,10 @@ function createWindow(show) {
     win.hide();
     if (!library.settings.trayHintShown) {
       library.setSettings({ trayHintShown: true });
-      if (process.platform === 'win32' && playerInfo.labels) tray?.displayBalloon({ iconType: 'info', title: 'Freqcast', content: playerInfo.labels.trayHint });
+      const content = playerInfo.labels?.trayHint;
+      if (content && process.platform === 'win32') tray?.displayBalloon({ iconType: 'info', title: 'Freqcast', content });
+      // Electron's own notification blocks the whole program while the desktop has no notification service.
+      else if (content) execFile('notify-send', ['--app-name=Freqcast', 'Freqcast', content], () => {});
     }
   });
   win.on('closed', () => { win = null; app.quit(); });
@@ -230,6 +235,7 @@ async function saveAs(name, extension, data) {
 }
 
 function loginItem(enabled) {
+  if (process.platform === 'linux') return autostart({ program: program(), prefixArgs: programArgs(), enabled });
   const options = { path: program(), args: app.isPackaged ? ['--hidden'] : [app.getAppPath(), '--hidden'] };
   if (enabled !== undefined) app.setLoginItemSettings({ ...options, openAtLogin: enabled });
   return app.getLoginItemSettings(options).openAtLogin;
@@ -248,7 +254,10 @@ const api = {
   init() {
     return {
       base: server.base, stations: library.stations, alarms: library.alarms, settings: library.settings, version: app.getVersion(),
-      locale: app.getPreferredSystemLanguages()[0] || app.getLocale(), windows: process.platform === 'win32', startWithWindows: loginItem(),
+      locale: app.getPreferredSystemLanguages()[0] || app.getLocale(), platform: process.platform, startWithWindows: loginItem(),
+      canLocate: process.platform === 'win32' || Boolean(process.env.FREQCAST_LOCATION),
+      // Wayland does not let programs place themselves above others.
+      canStayOnTop: !(process.platform === 'linux' && process.env.XDG_SESSION_TYPE === 'wayland'),
       clipFolder: clipFolder(), alarmStart: alarmArg(process.argv) !== null,
     };
   },
